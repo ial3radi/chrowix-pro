@@ -1,0 +1,169 @@
+<?php
+/**
+ * The template for displaying archive pages.
+ *
+ * @link https://codex.wordpress.org/Template_Hierarchy
+ *
+ * @package Chromax
+ */
+
+get_header();
+$chromax_single_pg_sidebar_option = get_theme_mod('chromax_single_pg_sidebar_option', 'right_sidebar'); 
+$chromax_enable_post_cat		= get_theme_mod('chromax_enable_post_cat','1'); 
+$chromax_enable_post_date		= get_theme_mod('chromax_enable_post_date','1'); 
+$chromax_enable_post_author		= get_theme_mod('chromax_enable_post_author','1'); 
+$chromax_enable_post_comments	= get_theme_mod('chromax_enable_post_comments'); 
+$chromax_enable_post_views		= get_theme_mod('chromax_enable_post_views'); 
+$chromax_enable_post_rt			= get_theme_mod('chromax_enable_post_rt'); 
+$chromax_enable_post_tag		= get_theme_mod('chromax_enable_post_tag'); 
+$chromax_enable_post_ttl		= get_theme_mod('chromax_enable_post_ttl','1'); 
+$chromax_hs_single_post_social	= get_theme_mod('chromax_hs_single_post_social','1');
+$chromax_hs_single_post_tag		= get_theme_mod('chromax_hs_single_post_tag','1');
+$chromax_single_post_tag_ttl	= get_theme_mod('chromax_single_post_tag_ttl','Post Tags :');
+$chromax_single_post_social_ttl	= get_theme_mod('chromax_single_post_social_ttl','Social Share :');
+$chromax_hdr_social 			= get_theme_mod( 'chromax_hdr_social',chromax_get_social_icon_default());
+?>
+<section id="dt_posts" class="dt_posts dt-py-default">
+	<div class="dt-container">
+		<div class="dt-row dt-g-4">
+			<?php if($chromax_single_pg_sidebar_option == 'left_sidebar'): get_sidebar(); endif; ?>
+			<?php if($chromax_single_pg_sidebar_option == 'no_sidebar'): ?>
+				<div class="dt-col-lg-12 dt-col-md-12 dt-col-12 wow fadeInUp">
+			<?php else: ?>	
+				<div id="dt-main" class="dt-col-lg-8 dt-col-md-12 dt-col-12 wow fadeInUp">
+			<?php endif; ?>	
+				<div class="dt-row dt-g-4">
+					<div class="dt-col-lg-12 dt-col-sm-12 dt-col-12"> 
+						<?php 
+							if( have_posts() ): 
+							// Start the loop.
+							while( have_posts() ): the_post();
+						?>
+						<article id="post-1" class="post-1 post single-post dt-mb-4">
+							<?php if ( has_post_thumbnail() ) { ?>
+								<div class="image">
+									<?php the_post_thumbnail(); ?>
+									<a href="<?php echo esc_url( get_permalink() ); ?>"></a>
+								</div>
+							<?php } ?>
+							
+							<div class="inner">
+								<?php     
+									if($chromax_enable_post_ttl=='1'):
+										the_title('<h3 class="title">', '</h3>' );
+									endif; 
+								?> 
+								<div class="meta">
+									<ul>    
+										<?php if($chromax_enable_post_date=='1'): ?>
+											<li>
+												<div class="date">
+													<i class="far fa-calendar" aria-hidden="true"></i> 
+													<?php echo esc_html(get_the_date('M, d, Y')); ?>
+												</div>
+											</li>
+										<?php endif; ?>	
+										
+										<?php if($chromax_enable_post_author=='1'): ?>
+											<li>
+												<div class="author">                                                    
+													<i class="far fa-user" aria-hidden="true"></i>
+													<a href="<?php echo esc_url(get_author_posts_url( get_the_author_meta( 'ID' ) ));?>"><span><?php esc_html(the_author()); ?></span></a>
+												</div>
+											</li>
+										<?php endif; ?>	
+										
+										<?php if($chromax_enable_post_cat=='1'): ?>
+											<li>
+												<div class="catetag">
+													<i class="far fa-tags"></i>
+													<a href="<?php echo esc_url( get_permalink() ); ?>" rel="category tag"><?php the_category(' , '); ?></a>
+												</div>
+											</li>
+										<?php endif; ?>
+										
+										<?php if($chromax_enable_post_comments=='1'): ?>
+											<li><i class="far fa-comments"></i> <?php echo esc_html(get_comments_number($post->ID)); ?></li>
+										<?php endif; ?>	
+										
+										<?php if($chromax_enable_post_views=='1'): ?>
+											<li><i class="far fa-eye"></i> <?php echo wp_kses_post(chromax_get_post_view(get_the_ID())); ?></li>
+										<?php endif; ?>	
+										
+										<?php if($chromax_enable_post_rt=='1'): ?>
+											<li><i class="fa-solid fa-eye"></i> <?php echo esc_html(chromax_read_time()); ?></li>
+										<?php endif; ?>
+									</ul>
+								</div>
+								<div class="content">
+									<?php the_content(); ?>
+								</div>
+								<div class="meta_bottom">
+									<?php if($chromax_hs_single_post_tag=='1'): ?>
+										<div class="tags">
+											<?php if(!empty($chromax_single_post_tag_ttl)): ?>
+												<h5 class="title"><?php echo wp_kses_post($chromax_single_post_tag_ttl); ?></h5>
+											<?php endif; ?>
+											<?php
+												$posttags = get_tags();
+												if($posttags):
+													foreach($posttags as $index=>$tag){
+														echo '<a href="'.esc_url(get_tag_link($tag->term_id)).'">' .$tag->name. '</a>'; // echos while $index == 0 & 1
+														 if($index>7){break;}  // second iteration ($index==1) breaks the loop
+													}
+												endif; 
+											 ?>
+										</div>
+									<?php endif; 
+									if($chromax_hs_single_post_social=='1'): ?>
+									<div class="widget widget_social">
+										<?php if(!empty($chromax_single_post_social_ttl)): ?>
+											<h5 class="title"><?php echo wp_kses_post($chromax_single_post_social_ttl); ?></h5>
+										<?php endif; ?>
+										<ul>
+											<?php
+												$chromax_hdr_social = json_decode($chromax_hdr_social);
+												if( $chromax_hdr_social!='' )
+												{
+												foreach($chromax_hdr_social as $item){	
+												$social_icon = ! empty( $item->icon_value ) ? apply_filters( 'chromax_translate_single_string', $item->icon_value, 'Header section' ) : '';	
+												$social_link = ! empty( $item->link ) ? apply_filters( 'chromax_translate_single_string', $item->link, 'Header section' ) : '';
+											?>
+												<li><a href="<?php echo esc_url( $social_link ); ?>"><i class="<?php echo esc_attr( $social_icon ); ?>"></i></a></li>
+											<?php }} ?>
+										</ul>
+									</div>
+									<?php endif; ?>
+								</div>
+							</div>
+						</article>
+						<?php 
+							endwhile; // End the loop.
+							endif; 
+							// Author Box
+							$chromax_hs_author_option	= get_theme_mod('chromax_hs_author_option','1');
+							if($chromax_hs_author_option == '1'){
+								get_template_part('template-parts/content/content','author'); 
+							}
+							$chromax_hs_single_post_nav	= get_theme_mod('chromax_hs_single_post_nav','1');
+								if($chromax_hs_single_post_nav == '1'){
+							?>
+							<div class="dt-row nextprev-post-wrapper">
+								<?php
+								  the_post_navigation(array(
+									'prev_text' => '<div class="nextprev-post prev"><h5 class="post-title"><i class="fas fa-angle-left"></i> %title </h5></div>',
+									'next_text' => '<div class="nextprev-post prev"><h5 class="post-title"> %title <i class="fas fa-angle-right"></i></h5></div>',
+									'in_same_term' => true,
+								  ));
+								?>
+							</div>
+						 <?php } ?>
+					</div>
+						<?php comments_template( '', true ); // show comments  ?>
+					</div>
+				</div>
+			<?php if($chromax_single_pg_sidebar_option == 'right_sidebar'): get_sidebar(); endif; ?>
+		</div>
+	</div>
+</section>
+<?php get_footer(); ?>
